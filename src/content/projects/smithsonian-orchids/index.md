@@ -8,8 +8,8 @@ hero: ./chart-with-legend.png
 heroAlt: Partition chart of orchid subfamilies and genera, with its legend
 order: 4
 date: 2026-09-14
-liveUrl: https://larawashington-pgdv5200.github.io/Project-01/
-repoUrl: https://github.com/larawashington-PGDV5200/Project-01
+liveUrl: https://larawashington-pgdv5200.github.io/smithsonian-orchids-viz/
+repoUrl: https://github.com/larawashington-PGDV5200/smithsonian-orchids-viz
 ---
 
 ## Overview
