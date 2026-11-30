@@ -33,7 +33,3 @@ deck:
 ## Overview
 
 Mitosis Stopwatch is an experimental visualization of temporal data through computed cell division. Starting with one cell that elongates and divides, its daughter cells drift apart and divide again. The population of cells grows exponentially as the timer runs until there is no room for the next division to occur.
-
-The maximum capacity depends on window size.
-
-Moving the cursor through the cells pushes them apart.
