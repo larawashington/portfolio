@@ -101,7 +101,7 @@ const more = [
 			</div>
 		</aside>
 
-		<article class="main">
+		<article class="main" data-hover-videos={data.hoverVideos ? '' : undefined}>
 			<dl class="grid gap-4 border-t border-rule pt-2 sm:grid-cols-3">
 				{
 					spec.map(({ label, value }) => (
@@ -140,7 +140,7 @@ const more = [
 						<SiteViewer src={data.liveUrl!} title={data.title} />
 					) : deck ? (
 						<DeckViewer dir={deck.dir} slides={deck.slides} motion={deck.motion} />
-					) : (
+					) : data.liveUrl ? (
 						<a href={data.liveUrl} target="_blank" rel="noopener" class="block" aria-label={`Open ${data.title} in a new tab`}>
 							{video ? (
 								<video
@@ -153,18 +153,38 @@ const more = [
 									loop
 									playsinline
 									preload="metadata"
-									data-autoplay
+									data-autoplay={data.hoverVideos ? undefined : true}
 									aria-label={data.heroAlt}
 								/>
 							) : (
 								<Image src={data.hero} alt={data.heroAlt} widths={[1004, 2008]} sizes="(min-width: 1440px) 1004px, 100vw" class="media-edge w-full" />
 							)}
 						</a>
+					) : (
+						<div class="block">
+							{video ? (
+								<video
+									class="lead-video media-edge w-full"
+									src={video}
+									poster={poster!.src}
+									width={poster!.attributes.width}
+									height={poster!.attributes.height}
+									muted
+									loop
+									playsinline
+									preload="metadata"
+									data-autoplay={data.hoverVideos ? undefined : true}
+									aria-label={data.heroAlt}
+								/>
+							) : (
+								<Image src={data.hero} alt={data.heroAlt} widths={[1004, 2008]} sizes="(min-width: 1440px) 1004px, 100vw" class="media-edge w-full" />
+							)}
+						</div>
 					)
 				}
 			</div>
 
-			<div class="case-body mt-16 lg:mt-20">
+			<div class:list={['case-body mt-16 lg:mt-20', data.layout === 'essay' && 'case-essay']}>
 				<Content />
 			</div>
 
@@ -232,4 +252,118 @@ const more = [
 		window.addEventListener('scroll', update, { passive: true });
 		window.addEventListener('resize', update);
 	}
+
+	// Hover-to-play videos: rest on crisp poster, play when hovered/focused (or tapped on touch).
+	const hoverHost = document.querySelector<HTMLElement>('[data-hover-videos]');
+	if (hoverHost) {
+		const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+		const canHover = matchMedia('(hover: hover)').matches;
+		hoverHost.querySelectorAll<HTMLVideoElement>('video').forEach((v) => {
+			v.removeAttribute('data-autoplay');
+			v.pause();
+			if (reduced) {
+				v.controls = true;
+				return;
+			}
+			const frame = document.createElement('div');
+			frame.className = 'video-frame';
+			if (!v.hasAttribute('tabindex')) frame.tabIndex = 0;
+			v.parentNode?.insertBefore(frame, v);
+			frame.appendChild(v);
+
+			const cue = document.createElement('span');
+			cue.className = 'video-cue';
+			cue.setAttribute('aria-hidden', 'true');
+			cue.textContent = canHover ? 'Hover to play' : 'Tap to play';
+			frame.appendChild(cue);
+
+			const play = () => {
+				v.play().catch(() => {});
+				frame.dataset.playing = 'true';
+			};
+			const pause = () => {
+				v.pause();
+				delete frame.dataset.playing;
+			};
+
+			if (canHover) {
+				frame.addEventListener('pointerenter', play);
+				frame.addEventListener('pointerleave', pause);
+			} else {
+				frame.addEventListener('click', () => (v.paused ? play() : pause()));
+			}
+			frame.addEventListener('focusin', play);
+			frame.addEventListener('focusout', pause);
+		});
+	}
+
+	// Click-through comparison sliders (.case-slider)
+	document.querySelectorAll<HTMLElement>('.case-slider').forEach((slider) => {
+		const slides = [...slider.querySelectorAll<HTMLElement>('.slide')];
+		if (!slides.length) return;
+		const pad = (n: number) => String(n).padStart(2, '0');
+		let at = 0;
+
+		const bar = document.createElement('div');
+		bar.className = 'slider-bar';
+
+		const tabsWrap = document.createElement('div');
+		tabsWrap.className = 'slider-tabs';
+		const tabs = slides.map((s, i) => {
+			const b = document.createElement('button');
+			b.type = 'button';
+			b.className = 'slider-tab';
+			b.textContent = s.dataset.label || `Example ${i + 1}`;
+			b.addEventListener('click', () => go(i));
+			tabsWrap.appendChild(b);
+			return b;
+		});
+
+		const nav = document.createElement('div');
+		nav.className = 'slider-nav';
+		const prev = document.createElement('button');
+		prev.type = 'button';
+		prev.className = 'slider-step';
+		prev.setAttribute('aria-label', 'Previous slide');
+		prev.textContent = '←';
+
+		const count = document.createElement('span');
+		count.className = 'slider-count';
+		count.setAttribute('aria-live', 'polite');
+
+		const next = document.createElement('button');
+		next.type = 'button';
+		next.className = 'slider-step';
+		next.setAttribute('aria-label', 'Next slide');
+		next.textContent = '→';
+
+		nav.append(prev, count, next);
+		bar.append(tabsWrap, nav);
+		slider.prepend(bar);
+
+		function go(i: number) {
+			at = ((i % slides.length) + slides.length) % slides.length;
+			slides.forEach((s, k) => {
+				const active = k === at;
+				s.hidden = !active;
+				if (!active) {
+					s.querySelectorAll<HTMLVideoElement>('video').forEach((v) => {
+						v.pause();
+						const frame = v.closest<HTMLElement>('.video-frame');
+						if (frame) delete frame.dataset.playing;
+					});
+				}
+			});
+			tabs.forEach((b, k) => (k === at ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current')));
+			count.textContent = `${pad(at + 1)} / ${pad(slides.length)}`;
+		}
+
+		prev.addEventListener('click', () => go(at - 1));
+		next.addEventListener('click', () => go(at + 1));
+		slider.addEventListener('keydown', (e) => {
+			if (e.key === 'ArrowRight') go(at + 1);
+			if (e.key === 'ArrowLeft') go(at - 1);
+		});
+		go(0);
+	});
 </script>

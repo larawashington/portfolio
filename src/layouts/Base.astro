@@ -147,7 +147,7 @@ const year = new Date().getFullYear();
 			// Looping videos marked data-autoplay (lead videos, write-up recordings) play only while
 			// on screen, so nothing downloads until it's needed. With reduced motion they stay
 			// still and get controls instead.
-			const loops = document.querySelectorAll<HTMLVideoElement>('video[data-autoplay]');
+			const loops = document.querySelectorAll<HTMLVideoElement>('video[data-autoplay]:not([data-hover-videos] video)');
 			if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
 				loops.forEach((v) => (v.controls = true));
 			} else if (loops.length) {
