@@ -6,7 +6,7 @@ tools: [JavaScript, CSS, HTML, D3.js]
 skills: Experimental data visualization, interactive motion, physics simulation, system design
 hero: ./poster.png
 heroAlt: The stopwatch counting up while cells divide around it
-order: 2
+order: 3
 date: 2026-09-26
 liveUrl: https://pgdv5100-dvia.github.io/mitosis-stopwatch/
 repoUrl: https://github.com/PGDV5100-DVIA/mitosis-stopwatch

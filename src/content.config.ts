@@ -18,6 +18,7 @@ export const TOOLS = [
 	'Leaflet',
 	'API',
 	'Claude Code',
+	'Google Antigravity',
 	'Gemma 3 4B',
 	'DeepSeek V4-Pro',
 	'Kimi K2.6',

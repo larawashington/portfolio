@@ -6,7 +6,7 @@ tools: [JavaScript, D3.js, API]
 skills: Data visualization, data cleaning + processing, API integration
 hero: ./chart-with-legend.png
 heroAlt: Partition chart of orchid subfamilies and genera, with its legend
-order: 4
+order: 5
 date: 2026-09-14
 liveUrl: https://larawashington-pgdv5200.github.io/smithsonian-orchids-viz/
 repoUrl: https://github.com/larawashington-PGDV5200/smithsonian-orchids-viz
