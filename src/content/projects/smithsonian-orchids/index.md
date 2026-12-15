@@ -14,7 +14,7 @@ repoUrl: https://github.com/larawashington-PGDV5200/smithsonian-orchids-viz
 
 ## Overview
 
-<aside><span class="data">Data</span><span>48,786 specimens · 655 genera · Smithsonian Open Access.</span></aside>
+<aside><span class="data">Data</span><span>48,786 specimens / 655 genera / Smithsonian Open Access</span></aside>
 
 Partnering with the Smithsonian for Major Studio 1, this project focuses on their Botany Collection of orchids with 48,786 specimens.
 

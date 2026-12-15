@@ -13,7 +13,7 @@ order: 2
 date: 2026-12-08
 ---
 
-## Overview & Direction
+## From Flat Plates to 3D
 
 Plants are represented in botany collections as botanical plates of scientific illustrations or pressed herbarium sheets of preserved plant specimens. This literally flattens the plant and its physical form into a convenient format for archival purposes, rather than an accurate representation of the plant's morphology.
 
@@ -60,7 +60,7 @@ Early shader tests compared flat color, photorealistic lighting, voxel forms, an
   </figure>
 </div>
 
-## Botanical Trait Data
+## Rebuilding on Trait Data
 
 Once I was happy with the three hand-built prototypes, I tried to scale four parametric templates: an upright leafy **herb**, a branching woody **branch**, a needle-bearing **conifer** shoot, and a grass-like **strap** monocot. These were driven by shapes traced from botanical plates, sourced from the collections I mentioned and hand-selected for accuracy.
 
@@ -78,11 +78,11 @@ I found additional datasets to pull this structural data from:
 
 | Source | Role in pipeline | Coverage & scale | Access / caveat |
 |---|---|---|---|
-| **[Flora of North America (FNA)](https://floranorthamerica.org/)** | Primary morphological prose & sizes | 563 XML files · 239 species · 5,121 facts | 20 species sit in unpublished volumes 15, 16, and 18 |
-| **[TRY Plant Trait DB](https://www.try-db.org/) (v54036)** | Numeric trait gap-fill | 791 MB raw dump · 249 species · 105 traits | Raw archive kept local-only; derived medians in git |
-| **[USDA PLANTS](https://plants.usda.gov/) & Guides** | Growth habit & trait proposals | 259 species · 617 facts | Coarse habit strings overrode FNA until split |
+| **[Flora of North America (FNA)](https://floranorthamerica.org/)** | Primary morphological prose & sizes | 563 XML files, 239 species, 5,121 facts | 20 species sit in unpublished volumes 15, 16, and 18 |
+| **[TRY Plant Trait DB](https://www.try-db.org/) (v54036)** | Numeric trait gap-fill | 791 MB raw dump, 249 species, 105 traits | Raw archive kept local-only; derived medians in git |
+| **[USDA PLANTS](https://plants.usda.gov/) & Guides** | Growth habit & trait proposals | 259 species, 617 facts | Coarse habit strings overrode FNA until split |
 | **14 Secondary Floras** | Missing counts, leaflets & non-FNA species | 1,043 rows across 196 species ([Plant Guides](https://plants.usda.gov/), Gleason, [E-Flora BC](https://linnet.geog.ubc.ca/biodiversity/eflora/), [Go Botany](https://gobotany.nativeplanttrust.org/), [Jepson](https://ucjeps.berkeley.edu/eflora/), [SEINet](https://swbiodiversity.org/seinet/), [Weakley](https://fsus.ncbg.unc.edu/), [Flora of China](http://www.efloras.org/flora_page.aspx?flora_id=2)) | Ingested only from cached local pages |
-| **Plates, Photos & [GBIF](https://www.gbif.org/)** | Color swatches & ruler scale | 127 plates · 121 field photos · 8 related-species proxies · 3 hand-matched | Used for color & scale, never structural size |
+| **Plates, Photos & [GBIF](https://www.gbif.org/)** | Color swatches & ruler scale | 127 plates, 121 field photos, 8 related-species proxies, 3 hand-matched | Used for color & scale, never structural size |
 
 In case of conflict between sources, the following precedence chain decides the priority order: 
 
@@ -99,7 +99,7 @@ Parsing prose directly introduced three recurring errors: backward negations (wh
 
 Floras also omit whole-plant architecture even while measuring petals to fractions of a millimeter—initially, only **10 of 239 species** had a recorded stem count. I added a pre-build admission gate that flags missing structural fields before any 3D geometry is generated.
 
-## Botany & Composition
+## Simulating Habitat & Form
 
 The renders created from textbook measurements alone look stiff, flat, and lifeless in 3D space. Leaves stack on top of one another, branches lie flat, and stems stick out at odd orientations that leave large gaps when viewed from behind. In the wild, plants are shaped continuously by their habitat: soil, light, wind, climate, and neighboring species. Once removed from that environment into an empty 3D space, there's nothing to respond to anymore.
 
@@ -119,7 +119,7 @@ Every specimen was reviewed inside a custom browser **Lookdev Portal** pairing t
 
 Gold-Seed 1 (15 species) passed sign-off after 15 rounds and was frozen as the regression benchmark for all subsequent work.
 
-## Plant Archetypes
+## Scaling to 13 Archetypes
 
 To stress-test the model beyond those first 15 plants, I selected 15 structurally different species for **Gold-Seed 2**, including canes, cacti, bulbs, subshrubs, and aroids. Pass 1 broke immediately because they rendered as completely different structures: giant cane `[ARGI]` drew as a woody tree branch, tarragon `[ARDR4]` as a tree, yellow mariposa lily `[CALU9]` as a bare stick, prairie sagewort `[ARFR4]` lost its leaves, and saguaro `[CAGI10]` grew misaligned spines and unrequested white tubes.
 
@@ -164,7 +164,7 @@ After reviewing subterranean bulbs and corms on camas `[CAQUQ]` and wavyleaf soa
 ![Camas rendered with experimental bulb](./bulb-camas-nov29.png "Camas [CAQUQ] experimental bulb render.")
 ![Soap plant rendered with experimental fibrous bulb](./bulb-soapplant-nov29.png "Wavyleaf soap plant [CHPO3] bulb trial before adopting the above-ground-only rule.")
 
-## Visual Review
+## Reviewing by Eye
 
 Scaling from 30 Gold-Seed plants to all 259 species involved seemingly endless rounds of review and iteration. Through the Lookdev Portal, I logged **294 review entries** across **95 unique species** with **451 data-level overrides**. Every critique was traced to its source (across reference, parse, resolve, builder, or check gap) and 63% of my substantive notes became shared rules (with the rest kept as bounded parameter overrides in data rather than code branches). Verification after every change involved diffing all 259 resolved species records and checking that all 30 Gold-Seed plants remained unaffected.
 
@@ -220,7 +220,7 @@ To cut geometry to budget without compromising quality, I capped leaf-edge and f
 
 Each species then exports in two compressed sizes for two web views: a full `.glb` (109 KB median over the wire) for 360° inspection, and a lightweight `.node.glb` (~1,200 triangles, 9.5 KB) so all 259 plants can render together in a 3D network view.
 
-## Pipeline & Limitations
+## The Pipeline & Limitations
 
 ### Pipeline overview
 
@@ -238,7 +238,7 @@ Running 259 species through this pipeline highlighted clear boundaries across th
 
 Scaling this project beyond the 259 plants requires two main improvements: creating additional structural plant types (such as ferns, aquatic species, epiphytes, and full-shrub stem architectures) with multiple growth seasons, and tightening the **Ingest** and **Audit & Gate** stages to extract richer structural data across more regional floras with fewer manual Lookdev iterations.
 
-## Critical Reflection
+## Reflecting on Digital Life
 
 Turning a living plant into 115 trait fields, 13 archetypes, and `{v, src, quote}` sourced measurements turns it into a *digital object* formalized by an inspectable schema (Hui 2012). As M. Beatrice Fazi (2018) argues about computational abstraction, discretizing a plant into formal rules does not only strip away detail from a "real" plant; it produces a determinate computational form whose assumptions can be audited through the sources, challenged, and revised. Open-ended taxonomic prose written for identification in the field becomes discrete, rule-governed 3D geometry. 
 
